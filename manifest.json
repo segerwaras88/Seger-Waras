@@ -1,0 +1,25 @@
+{
+  "name": "GRIYA SEHAT SEGER WARAS",
+  "short_name": "Seger Waras",
+  "description": "Sistem Manajemen Klinik Terpadu & Sinkronisasi Cloud",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo-klinik.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
