@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRIYA SEHAT SEGER WARAS - Sistem Manajemen Klinik Terpadu</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; background: #fff; }
+    .brand h1 { margin: 0; font-size: 16px; letter-spacing: .3px; }
+    .brand small { display: block; opacity: .9; font-size: 12px; }
+    .badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255,255,255,.18);
+    }
+    .badge.online { background: #16a34a; color: #fff; }
+    .badge.offline { background: #f59e0b; color: #fff; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: opacity .15s;
+    }
+    .btn:hover { opacity: .92; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-secondary { background: #475569; color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 16px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .container { max-width: 1040px; margin: 16px auto; padding: 0 14px 40px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    }
+    .card h2, .card h3 { margin-top: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .stat { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .stat label { display: block; font-size: 12px; color: var(--muted); }
+    .stat strong { font-size: 20px; color: var(--primary-dark); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--muted); font-weight: 700; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 99;
+      display: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,.25);
+    }
+    .login-box { max-width: 440px; margin: 28px auto; }
+    .quick-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <img src="icon-192.png" alt="Logo Klinik" onerror="this.style.display='none'" />
+        <div>
+          <h1>GRIYA SEHAT SEGER WARAS</h1>
+          <small id="subHeaderInfo">Sistem Manajemen Klinik & Sinkronisasi Cloud</small>
+        </div>
+      </div>
+      <div class="badges">
+        <span id="cloudBadge" class="badge offline">Cloud Offline</span>
+        <span id="roleBadge" class="badge hidden">Belum Login</span>
+        <button id="logoutBtn" class="btn btn-sm btn-secondary hidden" onclick="logout()">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- LOGIN SECTION -->
+  <div id="loginSection" class="container">
+    <div class="card login-box">
+      <h2>Masuk ke Aplikasi</h2>
+      <p class="muted">Gunakan akun Pemilik Klinik atau pilih simulasi jabatan untuk mencoba alur kerja.</p>
+      <div class="field">
+        <label for="loginEmail">Email Karyawan / Gmail</label>
+        <input id="loginEmail" type="email" placeholder="admin@segerwaras.com" />
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" placeholder="" />
+      </div>
+      <button class="btn" style="width:100%" onclick="handleManualLogin()">Masuk ke Dashboard</button>
+
+      <div style="text-align:center; margin-top:18px;">
+        <img src="logo-klinik.png" alt="Logo Griya Sehat Seger Waras" style="width:140px; height:140px; object-fit:contain; border-radius:50%;">
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SECTION -->
+  <div id="appSection" class="hidden">
+    <nav id="tabBar" class="tabs"></nav>
+
+    <div class="container">
+      <!-- TAB: DATABASE KLINIK -->
+      <div id="tab-ringkasan" class="tab-panel">
+        <div class="card">
+          <h3>Ringkasan Operasional Klinik</h3>
+          <div class="grid-2" id="statsGrid"></div>
+          <div id="roleStatsGrid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 8px; text-align:center;">
+              <div style="font-size:11px; color:#64748b; margin-bottom:4px;">Petugas Lapangan</div>
+              <div id="roleCountPL" style="font-size:22px; font-weight:700; color:#0f766e;">0</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 8px; text-align:center;">
+              <div style="font-size:11px; color:#64748b; margin-bottom:4px;">Staf</div>
+              <div id="roleCountStaf" style="font-size:22px; font-weight:700; color:#0f766e;">0</div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 8px; text-align:center;">
+              <div style="font-size:11px; color:#64748b; margin-bottom:4px;">Team Leader</div>
+              <div id="roleCountTL" style="font-size:22px; font-weight:700; color:#0f766e;">0</div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="syncFromCloud()">Tarikan Data dari Cloud</button>
+            <button class="btn btn-sm btn-outline" onclick="pushToCloud()">Kirim Data ke Cloud</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: DATA KARYAWAN -->
+      <div id="tab-karyawan" class="tab-panel hidden">
+        <div class="card" id="employeeFormCard">
+          <h3 id="empFormTitle">Tambah Karyawan Baru</h3>
+          <input type="hidden" id="empEditId" />
+          <div class="grid-2">
+            <div class="field">
+              <label for="empName">Nama Lengkap</label>
+              <input id="empName" type="text" placeholder="Contoh: Budi Santoso" />
+            </div>
+            <div class="field">
+              <label for="empEmail">Email / Gmail</label>
+              <input id="empEmail" type="email" placeholder="budi@segerwaras.com" />
+            </div>
+            <div class="field">
+              <label for="empRole">Jabatan</label>
+              <select id="empRole">
+                <option value="Team Leader">Team Leader</option>
+                <option value="Petugas Lapangan">Petugas Lapangan</option>
+                <option value="Staf Klinik">Staf Klinik</option>
+                <option value="Pemilik Klinik">Pemilik Klinik</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="empPassword">Password Akun</label>
+              <input id="empPassword" type="text" placeholder="123456" />
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="saveEmployee()">Simpan Data Karyawan</button>
+            <button class="btn btn-secondary" onclick="resetEmployeeForm()">Bersihkan Form</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Daftar Karyawan</h3>
+          <p class="muted" id="empPermNote"></p>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Email</th>
+                  <th>Jabatan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="employeeTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: JADWAL & LAPORAN -->
+      <div id="tab-jadwal" class="tab-panel hidden">
+        <div class="card">
+          <h3>Laporan Jadwal Kunjungan & Hasil</h3>
+          <div class="grid-2">
+            <div class="field">
+              <label for="repPasien">Nama Pasien & Alamat</label>
+              <input id="repPasien" type="text" placeholder="Contoh: Ibu Siti - Kunjungan Rumah" />
+            </div>
+            <div class="field">
+              <label for="repJenis">Laporan</label>
+              <select id="repJenis">
+                <option value="Laporan PL">Petugas Lapangan</option>
+                <option value="Laporan Staf">Staf Klinik</option>
+                <option value="Laporan TL">Team Leader</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="repNominal">ID / Jam</label>
+              <input id="repNominal" type="text" placeholder="" />
+            </div>
+          </div>
+          <button class="btn" onclick="addReport()">Simpan Catatan</button>
+        </div>
+
+        <div class="card">
+          <h3>Database Karyawan</h3>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Penginput</th>
+                  <th>Jenis</th>
+                  <th>Nama Pasien</th>
+                  <th>Id/Jam</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SINKRONISASI CLOUD (FIRESTORE) -->
+      <div id="tab-cloud" class="tab-panel hidden">
+        <div class="card">
+          <h3>Pengaturan Sinkronisasi Online Antar-HP (Firestore)</h3>
+          <p class="muted">Hubungkan ke Firebase Cloud Firestore agar data karyawan dan jadwal tersinkronisasi lintas perangkat.</p>
+          <div class="field">
+            <label for="cloudProjectId">Firestore Project ID</label>
+            <input id="cloudProjectId" type="text" placeholder="griya-sehat-seger-waras-54e15" />
+          </div>
+          <div class="field">
+            <label for="cloudDocPath">Path Dokumen Firestore</label>
+            <input id="cloudDocPath" type="text" placeholder="klinik_app/griya_sehat_seger_waras_v1" />
+          </div>
+          <div class="actions">
+            <button class="btn" onclick="saveAndTestCloud()">Simpan & Uji Koneksi Cloud</button>
+            <button class="btn btn-outline" onclick="syncFromCloud()">Ambil Data Terbaru dari Cloud</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIRESTORE_PROJECT_ID = "griya-sehat-seger-waras-54e15";
+    const FIRESTORE_DOC_PATH = "klinik_app/griya_sehat_seger_waras_v1";
+    const STORAGE_KEY = "griya_sehat_seger_waras_state_v1";
+
+    const initialState = {
+      currentUser: null,
+      cloud: {
+        projectId: FIRESTORE_PROJECT_ID,
+        docPath: FIRESTORE_DOC_PATH,
+        connected: false,
+        lastSync: null
+      },
+      employees: [
+        { id: "emp-1", name: "Pemilik Klinik", email: "admin@segerwaras.com", role: "Pemilik Klinik", password: "admin123" },
+        { id: "emp-2", name: "Team Leader Klinik", email: "tl@segerwaras.com", role: "Team Leader", password: "123" },
+        { id: "emp-3", name: "Petugas Lapangan 1", email: "pl1@segerwaras.com", role: "Petugas Lapangan", password: "123" },
+        { id: "emp-4", name: "Staf Klinik 1", email: "staf1@segerwaras.com", role: "Staf Klinik", password: "123" }
+      ],
+      reports: [
+        { id: "rep-1", date: new Date().toLocaleDateString("id-ID"), type: "Jadwal Terapi", detail: "Pasien Awal - Klinik Utama", note: "Terjadwal" }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(initialState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(initialState),
+          ...parsed,
+          cloud: { ...structuredClone(initialState.cloud), ...(parsed.cloud || {}) },
+          employees: Array.isArray(parsed.employees) && parsed.employees.length ? parsed.employees : structuredClone(initialState.employees),
+          reports: Array.isArray(parsed.reports) ? parsed.reports : structuredClone(initialState.reports)
+        };
+      } catch (e) {
+        return structuredClone(initialState);
+      }
+    }
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateCloudBadge();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    function isOwner() {
+      return state.currentUser && state.currentUser.role === "Pemilik Klinik";
+    }
+
+    function hasCloudConfig() {
+      return Boolean((state.cloud?.projectId || FIRESTORE_PROJECT_ID).trim() && (state.cloud?.docPath || FIRESTORE_DOC_PATH).trim());
+    }
+
+    function getFirestoreDocUrl() {
+      const projectId = encodeURIComponent((state.cloud?.projectId || FIRESTORE_PROJECT_ID).trim());
+      const docPath = (state.cloud?.docPath || FIRESTORE_DOC_PATH).trim().replace(/^\/+|\/+$/g, "");
+      return `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/${docPath}`;
+    }
+
+    function updateCloudBadge() {
+      const badge = document.getElementById("cloudBadge");
+      if (state.cloud.connected && hasCloudConfig()) {
+        badge.textContent = "Cloud Online";
+        badge.className = "badge online";
+      } else {
+        badge.textContent = "Cloud Offline";
+        badge.className = "badge offline";
+      }
+    }
+
+    function handleManualLogin() {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPassword").value.trim();
+      const found = state.employees.find(e => e.email.toLowerCase() === email && String(e.password) === pass);
+      if (found) {
+        state.currentUser = found;
+        saveLocal();
+        renderApp();
+        showToast("Berhasil masuk sebagai " + found.role);
+      } else {
+        showToast("Email atau password tidak sesuai.");
+      }
+    }
+
+    function quickLogin(role) {
+      const found = state.employees.find(e => e.role === role) || {
+        id: "quick-" + Date.now(),
+        name: role,
+        email: role.toLowerCase().replace(/\s+/g, ".") + "@segerwaras.com",
+        role: role,
+        password: "123"
+      };
+      state.currentUser = found;
+      saveLocal();
+      renderApp();
+      showToast("Masuk sebagai " + found.role);
+    }
+
+    function logout() {
+      state.currentUser = null;
+      saveLocal();
+      renderApp();
+    }
+
+    function renderApp() {
+      updateCloudBadge();
+      const loginSection = document.getElementById("loginSection");
+      const appSection = document.getElementById("appSection");
+      const roleBadge = document.getElementById("roleBadge");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      if (!state.currentUser) {
+        loginSection.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        roleBadge.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        return;
+      }
+
+      loginSection.classList.add("hidden");
+      appSection.classList.remove("hidden");
+      roleBadge.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+      roleBadge.textContent = state.currentUser.role;
+
+      buildTabs();
+      renderStats();
+      renderEmployees();
+      renderReports();
+      renderCloudForm();
+    }
+
+    function buildTabs() {
+      const tabBar = document.getElementById("tabBar");
+      const tabs = [
+        { id: "ringkasan", label: "Database Klinik", ownerOnly: false },
+        { id: "karyawan", label: "Data Karyawan", ownerOnly: false },
+        { id: "jadwal", label: "Jadwal & Laporan", ownerOnly: false },
+        { id: "cloud", label: "Sinkronisasi", ownerOnly: true }
+      ];
+
+      const visibleTabs = tabs.filter(t => !t.ownerOnly || isOwner());
+      const currentActive = document.querySelector(".tab-btn.active")?.dataset.tab || "ringkasan";
+      const validActive = visibleTabs.some(t => t.id === currentActive) ? currentActive : "ringkasan";
+
+      tabBar.innerHTML = visibleTabs.map(t =>
+        `<button class="tab-btn ${t.id === validActive ? "active" : ""}" data-tab="${t.id}" onclick="switchTab('${t.id}')">${t.label}</button>`
+      ).join("");
+
+      switchTab(validActive);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      const target = document.getElementById("tab-" + tabId);
+      if (target) target.classList.remove("hidden");
+    }
+
+    function renderStats() {
+      const grid = document.getElementById("statsGrid");
+      grid.innerHTML = `
+        <div class="stat"><label>Total Karyawan</label><strong>${state.employees.length}</strong></div>
+        <div class="stat"><label>Total Jadwal & Laporan</label><strong>${state.reports.length}</strong></div>
+        <div class="stat"><label>Status Sinkronisasi</label><strong>${state.cloud.connected && hasCloudConfig() ? "Cloud Online" : "Lokal / Offline"}</strong></div>
+        <div class="stat"><label>Sinkron Terakhir</label><strong>${state.cloud.lastSync || "-"}</strong></div>
+      `;
+      let pl = 0, staf = 0, tl = 0;
+      (state.reports || []).forEach((r) => {
+        const teks = `${r.jenis || ""} ${r.type || ""} ${r.role || ""} ${r.jabatan || ""}`.toLowerCase();
+        if (teks.includes("pl") || teks.includes("petugas lapangan") || teks.includes("lapangan")) pl++;
+        else if (teks.includes("staf")) staf++;
+        else if (teks.includes("team leader") || teks.includes("tl")) tl++;
+      });
+      const cPL = document.getElementById("roleCountPL");
+      const cStaf = document.getElementById("roleCountStaf");
+      const cTL = document.getElementById("roleCountTL");
+      if (cPL) cPL.textContent = pl;
+      if (cStaf) cStaf.textContent = staf;
+      if (cTL) cTL.textContent = tl;
+    }
+
+    function renderEmployees() {
+      const owner = isOwner();
+      document.getElementById("employeeFormCard").classList.toggle("hidden", !owner);
+      document.getElementById("empPermNote").textContent = owner
+        ? "Hak penuh aktif: Pemilik Klinik dapat menambah, mengubah, dan menghapus data karyawan."
+        : "Mode lihat saja: Hanya Pemilik Klinik yang memiliki hak mengubah atau menghapus data karyawan.";
+
+      const tbody = document.getElementById("employeeTableBody");
+      tbody.innerHTML = state.employees.map(emp => {
+        const isPrimaryAdmin = emp.email.toLowerCase() === "admin@segerwaras.com";
+        let actionHtml = `<span class="muted">Terbatas</span>`;
+        if (owner) {
+          const delBtn = isPrimaryAdmin
+            ? `<span class="muted">Akun Utama</span>`
+            : `<button class="btn btn-sm btn-danger" onclick="deleteEmployee('${emp.id}')">Hapus</button>`;
+          actionHtml = `
+            <div class="actions">
+              <button class="btn btn-sm btn-outline" onclick="editEmployee('${emp.id}')">Ubah</button>
+              ${delBtn}
+            </div>
+          `;
+        }
+        return `
+          <tr>
+            <td><strong>${escapeHtml(emp.name)}</strong></td>
+            <td>${escapeHtml(emp.email)}</td>
+            <td>${escapeHtml(emp.role)}</td>
+            <td>${actionHtml}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function saveEmployee() {
+      if (!isOwner()) return showToast("Hanya Pemilik Klinik yang dapat menambah/mengubah karyawan.");
+      const id = document.getElementById("empEditId").value;
+      const name = document.getElementById("empName").value.trim();
+      const email = document.getElementById("empEmail").value.trim();
+      const role = document.getElementById("empRole").value;
+      const password = document.getElementById("empPassword").value.trim() || "123456";
+
+      if (!name || !email) return showToast("Nama dan email wajib diisi.");
+
+      if (id) {
+        const idx = state.employees.findIndex(e => e.id === id);
+        if (idx !== -1) {
+          state.employees[idx] = { ...state.employees[idx], name, email, role, password };
+        }
+        showToast("Data karyawan diperbarui.");
+      } else {
+        state.employees.push({ id: "emp-" + Date.now(), name, email, role, password });
+        showToast("Karyawan baru ditambahkan.");
+      }
+
+      saveLocal();
+      resetEmployeeForm();
+      renderEmployees();
+      renderStats();
+      if (hasCloudConfig()) pushToCloud(true);
+    }
+
+    function editEmployee(id) {
+      if (!isOwner()) return showToast("Hanya Pemilik Klinik yang dapat mengubah data karyawan.");
+      const emp = state.employees.find(e => e.id === id);
+      if (!emp) return;
+      document.getElementById("empEditId").value = emp.id;
+      document.getElementById("empName").value = emp.name;
+      document.getElementById("empEmail").value = emp.email;
+      document.getElementById("empRole").value = emp.role;
+      document.getElementById("empPassword").value = emp.password || "";
+      document.getElementById("empFormTitle").textContent = "Ubah Data Karyawan";
+    }
+
+    function deleteEmployee(id) {
+      if (!isOwner()) return showToast("Hanya Pemilik Klinik yang memiliki hak menghapus data karyawan.");
+      const target = state.employees.find(e => e.id === id);
+      if (!target) return;
+      if (target.email.toLowerCase() === "admin@segerwaras.com") {
+        return showToast("Akun utama Pemilik Klinik tidak dapat dihapus.");
+      }
+      if (!confirm("Hapus data karyawan '" + target.name + "'?")) return;
+
+      state.employees = state.employees.filter(e => e.id !== id);
+      saveLocal();
+      renderEmployees();
+      renderStats();
+      showToast("Data karyawan berhasil dihapus.");
+      if (hasCloudConfig()) pushToCloud(true);
+    }
+
+    function resetEmployeeForm() {
+      document.getElementById("empEditId").value = "";
+      document.getElementById("empName").value = "";
+      document.getElementById("empEmail").value = "";
+      document.getElementById("empRole").value = "Team Leader";
+      document.getElementById("empPassword").value = "";
+      document.getElementById("empFormTitle").textContent = "Tambah Karyawan Baru";
+    }
+
+    function getActiveUserName() {
+      const s = (typeof state !== "undefined" && state) ? state : {};
+      const u = s.currentUser || s.user || s.session || s.activeUser || s.loginUser || null;
+      if (typeof u === "string" && u.trim()) return u.trim();
+      if (u && typeof u === "object") {
+        return (u.name || u.nama || u.fullName || u.username || u.email || "").trim() || (typeof isOwner === "function" && isOwner() ? "Pemilik Klinik" : "Karyawan");
+      }
+      return (typeof isOwner === "function" && isOwner()) ? "Pemilik Klinik" : "Karyawan";
+    }
+
+    function addReport() {
+      const detail = document.getElementById("repPasien").value.trim();
+      const type = document.getElementById("repJenis").value;
+      const note = document.getElementById("repNominal").value.trim() || "Tercatat";
+      if (!detail) return showToast("Isi nama pasien / klien / lokasi terlebih dahulu.");
+
+      state.reports.unshift({
+        id: "rep-" + Date.now(),
+        date: new Date().toLocaleDateString("id-ID"),
+        author: getActiveUserName(),
+        type,
+        detail,
+        note
+      });
+      document.getElementById("repPasien").value = "";
+      document.getElementById("repNominal").value = "";
+      saveLocal();
+      renderReports();
+      renderStats();
+      showToast("Catatan tersimpan.");
+      if (hasCloudConfig()) pushToCloud(true);
+    }
+
+    function deleteReport(id) {
+      if (!isOwner()) return showToast("Hanya Pemilik Klinik yang dapat menghapus data.");
+      state.reports = state.reports.filter(r => r.id !== id);
+      saveLocal();
+      renderReports();
+      renderStats();
+      showToast("Catatan dihapus.");
+      if (hasCloudConfig()) pushToCloud(true);
+    }
+
+    function renderReports() {
+      const owner = isOwner();
+      const tbody = document.getElementById("reportTableBody");
+      const getColor = (type) => {
+        const t = String(type || "").toLowerCase();
+        if (t.includes("pl") || t.includes("lapangan")) return "#0284c7";
+        if (t.includes("staf")) return "#7c3aed";
+        if (t.includes("tl") || t.includes("team leader")) return "#d97706";
+        return "#15803d";
+      };
+
+      tbody.innerHTML = state.reports.map(r => `
+        <tr style="color: ${getColor(r.type)};">
+          <td>${escapeHtml(r.date)}</td>
+          <td>${escapeHtml(r.author || "-")}</td>
+          <td>${escapeHtml(r.type)}</td>
+          <td>${escapeHtml(r.detail)}</td>
+          <td>${escapeHtml(r.note)}</td>
+          <td>${owner ? `<button class="btn btn-sm btn-danger" onclick="deleteReport('${r.id}')">Hapus</button>` : `<span class="muted">-</span>`}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderCloudForm() {
+      const pidEl = document.getElementById("cloudProjectId");
+      const pathEl = document.getElementById("cloudDocPath");
+      if (pidEl) pidEl.value = state.cloud.projectId || FIRESTORE_PROJECT_ID;
+      if (pathEl) pathEl.value = state.cloud.docPath || FIRESTORE_DOC_PATH;
+    }
+
+    async function saveAndTestCloud() {
+      if (!isOwner()) return showToast("Hanya Pemilik Klinik yang dapat mengatur Cloud.");
+      const pidEl = document.getElementById("cloudProjectId");
+      const pathEl = document.getElementById("cloudDocPath");
+      const projectId = (pidEl ? pidEl.value : state.cloud.projectId || FIRESTORE_PROJECT_ID).trim();
+      const docPath = (pathEl ? pathEl.value : state.cloud.docPath || FIRESTORE_DOC_PATH).trim().replace(/^\/+|\/+$/g, "");
+
+      if (!projectId || !docPath) {
+        return showToast("Lengkapi Firestore Project ID dan Path Dokumen.");
+      }
+
+      state.cloud.projectId = projectId;
+      state.cloud.docPath = docPath;
+      saveLocal();
+      await pushToCloud(false);
+    }
+
+    async function pushToCloud(silent) {
+      if (!hasCloudConfig()) {
+        if (!silent) showToast("Lengkapi Project ID dan Path Dokumen Firestore terlebih dahulu.");
+        return;
+      }
+      try {
+        const payloadObj = {
+          employees: state.employees,
+          reports: state.reports,
+          updatedAt: new Date().toISOString()
+        };
+        const res = await fetch(getFirestoreDocUrl(), {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fields: {
+              payloadJson: { stringValue: JSON.stringify(payloadObj) },
+              updatedAt: { stringValue: payloadObj.updatedAt }
+            }
+          })
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText}`);
+        }
+        state.cloud.connected = true;
+        state.cloud.lastSync = new Date().toLocaleTimeString("id-ID");
+        saveLocal();
+        renderStats();
+        if (!silent) showToast("Berhasil terhubung & tersinkron ke Firestore!");
+      } catch (err) {
+        state.cloud.connected = false;
+        saveLocal();
+        renderStats();
+        if (!silent) showToast("Gagal sinkron Firestore: " + err.message);
+      }
+    }
+
+    async function syncFromCloud() {
+      if (!hasCloudConfig()) {
+        return showToast("Lengkapi Project ID dan Path Dokumen Firestore terlebih dahulu.");
+      }
+      try {
+        const res = await fetch(getFirestoreDocUrl(), { method: "GET" });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errText}`);
+        }
+        const doc = await res.json();
+        const rawJson = doc.fields?.payloadJson?.stringValue;
+        if (!rawJson) {
+          state.cloud.connected = true;
+          state.cloud.lastSync = new Date().toLocaleTimeString("id-ID");
+          saveLocal();
+          renderStats();
+          showToast("Terhubung ke Firestore (dokumen masih kosong).");
+          return;
+        }
+        const record = JSON.parse(rawJson);
+        if (Array.isArray(record.employees) && record.employees.length) {
+          state.employees = record.employees;
+        }
+        if (Array.isArray(record.reports)) {
+          state.reports = record.reports;
+        }
+        state.cloud.connected = true;
+        state.cloud.lastSync = new Date().toLocaleTimeString("id-ID");
+        saveLocal();
+        renderApp();
+        showToast("Data terbaru berhasil ditarik dari Firestore!");
+      } catch (err) {
+        showToast("Gagal menarik data Firestore: " + err.message);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
